@@ -137,7 +137,7 @@ try { testCursor.moveToFirst() } finally { testCursor.close() }
                 // Stage file ko imported key se dobara open kar ke integrity verify karo.
                 SQLiteDatabase.openDatabase(stage.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
                 try {
-                    SQLiteDatabase.openDatabase(stage.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
+                    val c1: Cursor = stagedDb.rawQuery("PRAGMA integrity_check", null)
                         require(c.moveToFirst() && c.getString(0).equals("ok", true)) { "Backup database integrity check fail" }
                     val c1: Cursor = stagedDb.rawQuery("PRAGMA integrity_check", null)
 try { require(c1.moveToFirst() && c1.getString(0).equals("ok", true)) { "Backup database integrity check fail" } } finally { c1.close() }
