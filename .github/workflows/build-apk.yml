@@ -12,10 +12,11 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build APK
-        uses: gradle/gradle-build-action@v2
+      - uses: gradle/actions/setup-gradle@v3
         with:
-          arguments: assembleDebug
+          gradle-version: '8.7'
+      - name: Build APK
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
