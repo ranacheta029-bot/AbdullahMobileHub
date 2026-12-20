@@ -1,5 +1,8 @@
 name: Build APK
-on: [push]
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,9 +12,11 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug
+      - name: Build APK
+        uses: gradle/gradle-build-action@v2
+        with:
+          arguments: assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: AiDigiShop-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
