@@ -37,7 +37,7 @@ android {
     }
 
     }
-}
+
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.06.00"))
