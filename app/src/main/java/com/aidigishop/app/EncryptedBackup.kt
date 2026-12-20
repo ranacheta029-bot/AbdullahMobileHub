@@ -57,7 +57,8 @@ try { if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy ha
     /** Creates a portable encrypted file in app cache for Android Sharesheet (e.g. Google Drive). */
     fun exportToFile(context: Context, db: AppDatabase, destination: File, password: CharArray) {
         require(password.size >= 10) { "Backup password kam az kam 10 characters ka ho" }
-        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { cursor ->
+    val cursor: Cursor = db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)", emptyArray())
+try { if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy hai; thori dair baad backup karein") } finally { cursor.close() }
             if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy hai; thori dair baad backup karein")
         }
         val databaseFile = context.getDatabasePath("aidigishop.db")
@@ -110,8 +111,9 @@ try { if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy ha
             require(temp.exists() && temp.length() > 0) { "Backup database empty hai" }
             val key = importedKey ?: error("Backup key missing")
             SQLiteDatabase.loadLibs(context)
-            val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
-             SQLiteDatabase.openDatabase(temp.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
+        val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
+val testCursor: Cursor = testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null)
+try { testCursor.moveToFirst() } finally { testCursor.close(); testDb.close() }
 try { testCursor.moveToFirst() } finally { testCursor.close() }
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-encrypted-backup").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-backup-first").result.get()
@@ -133,7 +135,7 @@ try { testCursor.moveToFirst() } finally { testCursor.close() }
                 marker.writeText((destination.exists()).toString() + "\n" + (oldWrapped ?: ""), Charsets.UTF_8)
                 temp.copyTo(stage, overwrite = true)
                 // Stage file ko imported key se dobara open kar ke integrity verify karo.
-                val stagedDb = SQLiteDatabase.openDatabase(stage.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
+                SQLiteDatabase.openDatabase(stage.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
                 try {
                     SQLiteDatabase.openDatabase(stage.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
                         require(c.moveToFirst() && c.getString(0).equals("ok", true)) { "Backup database integrity check fail" }
