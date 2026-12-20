@@ -114,8 +114,6 @@ try { if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy ha
         val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
 val testCursor: Cursor = testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null)
 try { testCursor.moveToFirst() } finally { testCursor.close(); testDb.close() }
-try { testCursor.moveToFirst() } finally { testCursor.close() }
-            WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-encrypted-backup").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-backup-first").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-reminders").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-reminders-first").result.get()
@@ -135,12 +133,10 @@ try { testCursor.moveToFirst() } finally { testCursor.close() }
                 marker.writeText((destination.exists()).toString() + "\n" + (oldWrapped ?: ""), Charsets.UTF_8)
                 temp.copyTo(stage, overwrite = true)
                 // Stage file ko imported key se dobara open kar ke integrity verify karo.
-                SQLiteDatabase.openDatabase(stage.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
+               val stagedDb =  SQLiteDatabase.openDatabase(stage.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
                 try {
                     val c1: Cursor = stagedDb.rawQuery("PRAGMA integrity_check", null)
-                        require(c.moveToFirst() && c.getString(0).equals("ok", true)) { "Backup database integrity check fail" }
-                    val c1: Cursor = stagedDb.rawQuery("PRAGMA integrity_check", null)
-try { require(c1.moveToFirst() && c1.getString(0).equals("ok", true)) { "Backup database integrity check fail" } } finally { c1.close() }
+                        require(c.moveToFirst() && c.getString(0).equals("ok", true)) { "Backup database integrity check fail" 
 val tableNames = mutableSetOf<String>()
 val c2: Cursor = stagedDb.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null)
 try { while (c2.moveToNext()) tableNames += c2.getString(0) } finally { c2.close() }
