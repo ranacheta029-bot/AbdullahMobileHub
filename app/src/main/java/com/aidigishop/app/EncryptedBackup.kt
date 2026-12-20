@@ -111,7 +111,7 @@ try { if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy ha
             val key = importedKey ?: error("Backup key missing")
             SQLiteDatabase.loadLibs(context)
             val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
-            val testCursor: Cursor = testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null)
+             SQLiteDatabase.openDatabase(temp.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
 try { testCursor.moveToFirst() } finally { testCursor.close() }
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-encrypted-backup").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-backup-first").result.get()
@@ -135,7 +135,7 @@ try { testCursor.moveToFirst() } finally { testCursor.close() }
                 // Stage file ko imported key se dobara open kar ke integrity verify karo.
                 val stagedDb = SQLiteDatabase.openDatabase(stage.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
                 try {
-                    stagedDb.rawQuery("PRAGMA integrity_check", null).use { c ->
+                    SQLiteDatabase.openDatabase(stage.absolutePath, String(key, Charsets.ISO_8859_1), null, SQLiteDatabase.OPEN_READONLY)
                         require(c.moveToFirst() && c.getString(0).equals("ok", true)) { "Backup database integrity check fail" }
                     val c1: Cursor = stagedDb.rawQuery("PRAGMA integrity_check", null)
 try { require(c1.moveToFirst() && c1.getString(0).equals("ok", true)) { "Backup database integrity check fail" } } finally { c1.close() }
