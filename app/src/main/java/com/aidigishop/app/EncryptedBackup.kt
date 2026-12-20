@@ -1,7 +1,7 @@
 package com.aidigishop.app
 
 import android.content.Context
-import android.net.Uri
+import android.database.Cursor
 import androidx.work.WorkManager
 import net.sqlcipher.database.SQLiteDatabase
 import java.io.BufferedInputStream
@@ -30,9 +30,8 @@ object EncryptedBackup {
 
     fun export(context: Context, db: AppDatabase, uri: Uri, password: CharArray) {
         require(password.size >= 10) { "Backup password kam az kam 10 characters ka ho" }
-        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { cursor ->
-            if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy hai; thori dair baad backup karein")
-        }
+val cursor: Cursor = db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)", emptyArray())
+try { if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy hai; thori dair baad backup karein") } finally { cursor.close() }
         val databaseFile = context.getDatabasePath("aidigishop.db")
         require(databaseFile.exists() && databaseFile.length() > 0) { "Database file nahi mili" }
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
@@ -113,8 +112,7 @@ object EncryptedBackup {
             SQLiteDatabase.loadLibs(context)
             val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
             try { testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null).use { it.moveToFirst() } }
-            finally { testDb.close() }
-
+            try { val c: Cursor = testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null); try { c.moveToFirst() } finally { c.close() } }
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-encrypted-backup").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-backup-first").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-reminders").result.get()
@@ -139,13 +137,11 @@ object EncryptedBackup {
                 try {
                     stagedDb.rawQuery("PRAGMA integrity_check", null).use { c ->
                         require(c.moveToFirst() && c.getString(0).equals("ok", true)) { "Backup database integrity check fail" }
-                    }
-                    val tableNames = mutableSetOf<String>()
-                    stagedDb.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null).use { c ->
-                        while (c.moveToNext()) tableNames += c.getString(0)
-                    }
-                    require(tableNames.containsAll(setOf("products", "sales", "security", "customers"))) {
-                        "Ye AiDigiShop database backup nahi lagta"
+                    val c1: Cursor = stagedDb.rawQuery("PRAGMA integrity_check", null)
+try { require(c1.moveToFirst() && c1.getString(0).equals("ok", true)) { "Backup database integrity check fail" } } finally { c1.close() }
+val tableNames = mutableSetOf<String>()
+val c2: Cursor = stagedDb.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null)
+try { while (c2.moveToNext()) tableNames += c2.getString(0) } finally { c2.close() }
                     }
                 } finally { stagedDb.close() }
                 // Purana DB safe copy/rename mein rahega jab tak naya file install + key store successful na ho.
