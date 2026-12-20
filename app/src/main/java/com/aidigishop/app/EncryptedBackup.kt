@@ -111,8 +111,8 @@ try { if (cursor.moveToFirst() && cursor.getInt(0) != 0) error("Database busy ha
             val key = importedKey ?: error("Backup key missing")
             SQLiteDatabase.loadLibs(context)
             val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
-            try { testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null).use { it.moveToFirst() } }
-            try { val c: Cursor = testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null); try { c.moveToFirst() } finally { c.close() } }
+            val testCursor: Cursor = testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null)
+try { testCursor.moveToFirst() } finally { testCursor.close() }
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-encrypted-backup").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-backup-first").result.get()
             WorkManager.getInstance(context).cancelUniqueWork("aidigishop-local-reminders").result.get()
