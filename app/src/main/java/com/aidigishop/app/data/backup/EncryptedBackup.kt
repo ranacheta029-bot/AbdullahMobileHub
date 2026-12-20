@@ -1,4 +1,4 @@
-package com.aidigishop.smartdukaan.data.backup
+package com.aidigishop.app.data.backup
 
 import android.content.Context
 import android.database.Cursor
